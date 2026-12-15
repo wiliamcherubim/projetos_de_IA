@@ -1,43 +1,20 @@
 Budgeting — Spring AI & Gemini
 
-Projeto de estudo desenvolvido com Java 25, Spring Boot 4 e Spring AI 2.0, integrado à API do Google Gemini (gemini-3.5-flash-lite) para geração de dicas de orçamento pessoal (budgeting), consumo via API REST (ChatModel e ChatClient) e execução de ferramentas Java (Tool Calling).
+Projeto de estudo desenvolvido com Java 25, Spring Boot 4 e Spring AI 2.0, integrado à API do Google Gemini (gemini-3.5-flash-lite e gemini-3.8-flash-lite-tts) para geração de dicas de orçamento pessoal (budgeting), consumo via API REST (ChatModel e ChatClient), invocação de ferramentas Java (Tool Calling), transcrição de áudios reais (.opus) e síntese de voz (Text-to-Speech).
 
 Tecnologias Utilizadas
 
 • Java: 25 (OpenJDK 25)
 • Framework: Spring Boot 4.0.10
-• IA Generativa: Spring AI 2.0.0-M4 (spring-ai-starter-model-google-genai)
-• Modelo Padrão: gemini-3.5-flash-lite (com suporte a fallback para gemini-3.8-flash ou gemini-4-hydrogen)
+• IA Generativa: Spring AI 2.0.3 (spring-ai-starter-model-google-genai) & Google GenAI SDK (com.google.genai)
+• Modelos: gemini-3.5-flash-lite (Chat, Tool Calling e Transcrição Multimodal) e gemini-3.8-flash-lite-tts (Síntese de Voz)
 • Gerenciador de Dependências: Gradle
-• Testes: JUnit 5 & AssertJ
+• Testes: JUnit 5 (junit-jupiter-params) & AssertJ
 
 Estrutura do Projeto
 
-Ocultar código
+Mostrar código
 Baixar SVG do diagrama
-ASCII
-budgeting/
-├── .vscode/
-│ ├── launch.json # Configuração de execução (F5) com injeção do .env
-│ └── settings.json # Configuração do executor de testes com .env
-├── src/
-│ ├── main/
-│ │ ├── java/com/spring_ai/test/
-│ │ │ ├── BudgetingApplication.java # Classe principal e bean do ChatClient
-│ │ │ ├── ChatClientController.java # Controller REST utilizando a API fluente ChatClient
-│ │ │ └── ChatModelController.java # Controller REST utilizando GoogleGenAiChatModel
-│ │ └── resources/
-│ │ └── application.properties # Configurações do Spring AI, modelo e logs DEBUG
-│ └── test/
-│ └── java/com/spring_ai/test/
-│ ├── BudgetingApplicationTests.java # Teste de carregamento de contexto Spring
-│ ├── GeminiAiChatClientIT.java # Teste de integração com ChatClient
-│ ├── GeminiChatModelIT.java # Teste de integração com GoogleGenAiChatModel
-│ └── ToolCallingIT.java # Teste de integração com invocação de ferramentas (@Tool)
-├── .env # Variáveis de ambiente locais (ignorado pelo Git)
-├── .gitignore # Arquivos bloqueados no versionamento
-└── build.gradle # Dependências e configuração do Gradle
-Use o código com cuidado.
 
 Pré-requisitos
 
@@ -56,7 +33,7 @@ Configuração do Ambiente
 
 Endpoints Disponíveis
 
-Com a aplicação em execução na porta 8080, você pode testar as duas abordagens do Spring AI:
+Com a aplicação em execução na porta 8080, você pode testar os endpoints REST:
 
 1. Via ChatClient (API Fluente)
 
@@ -68,6 +45,12 @@ Use o código com cuidado.
 
 bash
 curl "http://localhost:8080/chat/chat-model?prompt=Ola+Gemini"
+Use o código com cuidado.
+
+3. Transcrição de Áudio (MultipartFile)
+
+bash
+curl -X POST "http://localhost:8080/api/transcribe" -F "file=@src/test/resources/audio/padaria.opus"
 Use o código com cuidado.
 
 Como Executar e Testar
@@ -85,8 +68,18 @@ Para executar toda a suíte de testes carregando o .env automaticamente:
 bash
 export $(cat .env | xargs) && ./gradlew test
 Use o código com cuidado.
-Para rodar um teste específico (como o de Tool Calling) com saída detalhada:
+Para rodar testes específicos (como transcrição de áudio, geração de voz ou Tool Calling):
 bash
+
+# Teste de Transcrição de Áudio (.opus)
+
+export $(cat .env | xargs) && ./gradlew test --tests "com.spring_ai.test.GeminiAiTranscriptionModelIT" --info
+
+# Teste de Síntese de Voz (TTS)
+
+export $(cat .env | xargs) && ./gradlew test --tests "com.spring_ai.test.GeminiAiSpeechModelIT" --info
+
+# Teste de Tool Calling
+
 export $(cat .env | xargs) && ./gradlew test --tests "com.spring_ai.test.ToolCallingIT" --info
 Use o código com cuidado.
-(No VS Code, você também pode clicar no ícone de Play na aba Testing ou na margem esquerda de qualquer classe de teste).

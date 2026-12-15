@@ -38,7 +38,8 @@ public class ToolCallingIT {
                 .build();
 
         var response = chatClient.prompt("Soma 10 mais 20. Depois subtraia 30 do resultado anterior. Exiba sem mais explicações.")
-                .call().content();
+                .call()
+                .content();
 
         assertThat(response).contains("0");
         System.out.println("Resposta final: " + response);
