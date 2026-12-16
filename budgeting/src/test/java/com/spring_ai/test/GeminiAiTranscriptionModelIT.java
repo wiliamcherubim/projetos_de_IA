@@ -18,11 +18,13 @@ public class GeminiAiTranscriptionModelIT {
     @Autowired
     GoogleGenAiChatModel geminiAiChatModel;
 
-    @ParameterizedTest
-    @CsvSource({
-        "padaria, pão",
-        "supermercado, leite"
-    })
+@ParameterizedTest
+@CsvSource({
+    "padaria, pão",
+    "supermercado, leite",
+    "Loja_de_roupas, roupa"
+})
+
     public void should_containExpectedKeywords_when_audioFilesAreProcessed(String fileName, String expectedWord) {
         var chatClient = ChatClient.builder(geminiAiChatModel)
                 .defaultSystem("Você é um transcritor de áudio. O áudio está em português brasileiro e tem contexto de compras e gastos financeiros. Transcreva exatamente o que foi dito, sem comentários adicionais.")
