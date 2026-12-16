@@ -1,5 +1,10 @@
 package com.spring_ai.test.domain;
 
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+@Getter
+@AllArgsConstructor
 public class Transaction {
     private final TransactionId id;
     private final String description;
@@ -12,21 +17,4 @@ public class Transaction {
         this.amount = amount;
         this.category = category;
     }
-
-    public TransactionId getId() {
-        return id;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public long getAmount() {
-        return amount;
-    }
-
-    public Category getCategory() {
-        return category;
-    }
 }
-
