@@ -1,85 +1,79 @@
-Budgeting — Spring AI & Gemini
+# 💰 Budgeting — Assistente Financeiro com Spring AI & Google Gemini
 
-Projeto de estudo desenvolvido com Java 25, Spring Boot 4 e Spring AI 2.0, integrado à API do Google Gemini (gemini-3.5-flash-lite e gemini-3.8-flash-lite-tts) para geração de dicas de orçamento pessoal (budgeting), consumo via API REST (ChatModel e ChatClient), invocação de ferramentas Java (Tool Calling), transcrição de áudios reais (.opus) e síntese de voz (Text-to-Speech).
+Projeto prático de backend desenvolvido em **Java 25**, **Spring Boot 4** e **Spring AI 2.0**, estruturado com **Arquitetura Limpa** e persistência relacional em **MySQL 8.0** via **Docker Compose**.
 
-Tecnologias Utilizadas
+> **Adaptação de Stack (Gemini & Google Antigravity):** Diferente da abordagem original da aula (baseada na API da OpenAI/ChatGPT), este projeto foi integralmente adaptado e desenvolvido utilizando a **API do Google Gemini** (`gemini-3.5-flash-lite` e `gemini-3.8-flash-lite-tts`) para processamento multimodal, _Tool Calling_ e síntese de voz, com apoio do **Google Antigravity** e **DIO Agent** durante o desenvolvimento e depuração.
 
-• Java: 25 (OpenJDK 25)
-• Framework: Spring Boot 4.0.10
-• IA Generativa: Spring AI 2.0.3 (spring-ai-starter-model-google-genai) & Google GenAI SDK (com.google.genai)
-• Modelos: gemini-3.5-flash-lite (Chat, Tool Calling e Transcrição Multimodal) e gemini-3.8-flash-lite-tts (Síntese de Voz)
-• Gerenciador de Dependências: Gradle
-• Testes: JUnit 5 (junit-jupiter-params) & AssertJ
+---
 
-Estrutura do Projeto
+## 🛠️ Tecnologias e Arquitetura
 
-Mostrar código
-Baixar SVG do diagrama
+- **Linguagem & Framework:** Java 25 (OpenJDK 25), Spring Boot 4.0.10, Lombok
+- **IA Generativa:** Spring AI 2.0.3 (`spring-ai-starter-model-google-genai`) & Google GenAI SDK (`com.google.genai`)
+- **Modelos Utilizados:**
+  - `gemini-3.5-flash-lite` (Chat, _Tool Calling_ e transcrição multimodal de áudios `.opus`/`.ogg`)
+  - `gemini-3.8-flash-lite-tts` (Síntese de voz em português brasileiro com voz `Aoede`)
+- **Banco de Dados & Infraestrutura:** MySQL 8.0 gerenciado automaticamente via **Spring Boot Docker Compose** + Spring Data JPA
+- **Arquitetura:** Separação em camadas (`domain`, `application/usecase`, `infrastructure/http`, `infrastructure/persistance`)
 
-Pré-requisitos
+---
 
-• JDK 25 instalado e configurado no JAVA_HOME.
-• Uma chave de API gratuita gerada no Google AI Studio.
+## 📂 Estrutura do Projeto
 
-Configuração do Ambiente
+```text
+budgeting/
+├── compose.yaml                         # Container MySQL 8.0 gerenciado pelo Spring Boot
+├── build.gradle                         # Dependências Spring Boot 4, Spring AI 2.0.3, JPA e Lombok
+└── src/
+    ├── main/
+    │   ├── java/com/spring_ai/test/
+    │   │   ├── domain/                  # Entidade Transaction, Category (Enum), TransactionId e Repository
+    │   │   ├── application/             # Casos de uso com @Tool (PersistTransactionUseCase, ListTransactionsByCategoryUseCase)
+    │   │   ├── infrastructure/
+    │   │   │   ├── http/                # Controllers REST (TransactionController, ChatClient, TTS, Transcribe)
+    │   │   │   └── persistance/         # Entidade JPA e Adaptador MySQL
+    │   └── resources/
+    │       ├── application.properties   # Configurações do Gemini, Hibernate e logs DEBUG
+    │       └── prompts/system-message.st # Prompt de sistema para extração financeira
+    └── test/                            # Testes de integração (ToolCallingIT, Transcription, Speech)
+```
 
-1. Crie o arquivo .env na raiz da pasta budgeting (mesmo nível do build.gradle):env
-   GEMINI_API_KEY=sua_chave_api_aqui
-   Use o código com cuidado.
-   Nota: O arquivo .env está listado no .gitignore para evitar o envio acidental da chave para o GitHub.
-2. Configure sua IDE para carregar o .env:
-   • VS Code: Os arquivos .vscode/launch.json e .vscode/settings.json já estão configurados com "envFile": "${workspaceFolder}/.env" para rodar a aplicação (F5) e os testes automaticamente.
-   • IntelliJ IDEA: Adicione a variável GEMINI_API_KEY nas configurações de execução (Run/Debug Configurations) e nas configurações do Gradle.
+---
 
-Endpoints Disponíveis
+## 🚀 Como Executar e Testar
 
-Com a aplicação em execução na porta 8080, você pode testar os endpoints REST:
+### 1. Configurar a Chave da API
 
-1. Via ChatClient (API Fluente)
+Crie um arquivo `.env` na raiz da pasta `budgeting/` com a sua chave do Google AI Studio:
 
-bash
-curl "http://localhost:8080/chat/chat?prompt=Crie+uma+dica+de+orcamento"
-Use o código com cuidado.
+```env
+GEMINI_API_KEY=sua_chave_aqui
+```
 
-2. Via ChatModel (Direto no provedor)
+### 2. Subir a Aplicação e o Banco MySQL
 
-bash
-curl "http://localhost:8080/chat/chat-model?prompt=Ola+Gemini"
-Use o código com cuidado.
+Com o Docker ativo, execute:
 
-3. Transcrição de Áudio (MultipartFile)
+```bash
+export \$(cat .env | xargs) && ./gradlew bootRun
+```
 
-bash
-curl -X POST "http://localhost:8080/api/transcribe" -F "file=@src/test/resources/audio/padaria.opus"
-Use o código com cuidado.
+_(O Spring Boot iniciará automaticamente o container `mysql:8.0` e criará as tabelas via Hibernate)._
 
-Como Executar e Testar
+### 3. Testar os Endpoints Principais
 
-Rodar a aplicação
-
-Pelo VS Code, pressione F5 usando a configuração BudgetingApplication, ou execute via terminal dentro da pasta budgeting:
-bash
-export $(cat .env | xargs) && ./gradlew bootRun
-Use o código com cuidado.
-
-Rodar os testes de integração
-
-Para executar toda a suíte de testes carregando o .env automaticamente:
-bash
-export $(cat .env | xargs) && ./gradlew test
-Use o código com cuidado.
-Para rodar testes específicos (como transcrição de áudio, geração de voz ou Tool Calling):
-bash
-
-# Teste de Transcrição de Áudio (.opus)
-
-export $(cat .env | xargs) && ./gradlew test --tests "com.spring_ai.test.GeminiAiTranscriptionModelIT" --info
-
-# Teste de Síntese de Voz (TTS)
-
-export $(cat .env | xargs) && ./gradlew test --tests "com.spring_ai.test.GeminiAiSpeechModelIT" --info
-
-# Teste de Tool Calling
-
-export $(cat .env | xargs) && ./gradlew test --tests "com.spring_ai.test.ToolCallingIT" --info
-Use o código com cuidado.
+- **Registrar transação via Áudio + IA (`@Tool` + MySQL):**
+  ```bash
+  curl -X POST "http://localhost:8080/transactions/ai" \
+    -F "file=@src/test/resources/audio/padaria.opus"
+  ```
+- **Consultar transações salvas por categoria (`GROCERIES`, `PHARMA`, `AUTO`, `OTHER`):**
+  ```bash
+  curl "http://localhost:8080/transactions/GROCERIES"
+  ```
+- **Registrar transação manualmente via JSON:**
+  ```bash
+  curl -X POST "http://localhost:8080/transactions" \
+    -H "Content-Type: application/json" \
+    -d '{"description": "Pão e café", "category": "GROCERIES", "amount": 15}'
+  ```
