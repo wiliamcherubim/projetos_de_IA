@@ -1,0 +1,12 @@
+### Criar transação
+POST http://localhost:8080/transactions
+Content-Type: application/json
+
+{
+  "description": "Pão e café",
+  "category": "GROCERIES",
+  "amount": 15
+}
+
+### Testar ChatClient
+GET http://localhost:8080/chat/chat?prompt=Crie uma dica de orcamento
